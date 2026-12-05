@@ -1,0 +1,134 @@
+# spec-gate-cli
+
+A zero-runtime-dependency verification gate for terminal coding-agent workflows. Define the evidence a change must produce, run deterministic gates, and return a strict exit code that automation can trust.
+
+Built by [ERIM Team](https://github.com/erim-team). It is intentionally small enough to inspect in one sitting and fast enough to run after every agent edit.
+
+## Why terminal agents need a gate
+
+Terminal coding agents can edit quickly, but speed is only useful when the verification loop is explicit. `spec-gate` turns project-specific acceptance checks into a compact contract:
+
+1. run the tests or build command and preserve its exact exit code;
+2. verify required deliverables exist and are non-empty;
+3. scan for forbidden hygiene or leak patterns before they leave the workspace;
+4. assert numeric metrics written by a benchmark or evaluation job.
+
+The CLI is useful with any terminal coding agent. It has also been exercised in iterative workflows with Grok Build, where a crisp pass/fail gate helps keep implementation loops grounded in observable evidence.
+
+## Install
+
+```bash
+python -m pip install -e .
+```
+
+No third-party runtime dependencies are installed. For development:
+
+```bash
+python -m pip install -e '.[dev]'
+pytest
+```
+
+## Quick start
+
+```bash
+# Create a starter contract.
+spec-gate init
+
+# Validate without executing commands.
+spec-gate validate --spec spec-gate.json
+
+# Run every gate and write Markdown + HTML reports.
+spec-gate run --spec spec-gate.json --output-dir artifacts
+```
+
+The exit code is strict:
+
+- `0` — every gate passed;
+- `1` — at least one gate failed;
+- `2` — the spec itself is invalid or a CLI input error occurred.
+
+## Gate types
+
+### `command`
+
+Runs a shell command synchronously with a timeout. The report records stdout/stderr tails and the exact process exit code.
+
+```json
+{
+  "id": "tests",
+  "type": "command",
+  "command": "python -m pytest",
+  "timeout_seconds": 120,
+  "expected_exit_code": 0
+}
+```
+
+### `files_exist`
+
+Checks that required deliverables are files and non-empty.
+
+```json
+{
+  "id": "deliverables",
+  "type": "files_exist",
+  "paths": ["README.md", "dist/report.html"]
+}
+```
+
+### `forbid_patterns`
+
+Scans text files with regular expressions. Use it for secrets, private endpoints, debug leftovers, or project-specific hygiene rules.
+
+```json
+{
+  "id": "hygiene",
+  "type": "forbid_patterns",
+  "patterns": ["BEGIN\\s+PRIVATE\\s+KEY", "debugger\\s*;"],
+  "scan_paths": ["src", "scripts"],
+  "ignore_globs": ["*.lock", "fixtures/**"]
+}
+```
+
+### `json_metric`
+
+Reads a numeric value from a JSON file using a dotted path and compares it with `>=`, `<=`, or `==`.
+
+```json
+{
+  "id": "coverage",
+  "type": "json_metric",
+  "file": "artifacts/metrics.json",
+  "json_path": "coverage.percent",
+  "op": ">=",
+  "value": 90
+}
+```
+
+## Reports
+
+Each run writes both formats:
+
+- `spec-gate-report.md` for pull requests and issue comments;
+- `spec-gate-report.html` as a self-contained dark report with structured details and bounded diagnostics.
+
+A dogfooded example report is kept at [`docs/examples/sample-report.md`](docs/examples/sample-report.md).
+
+## Dogfood the repository
+
+```bash
+spec-gate run --spec examples/spec-gate.json --root . --output-dir docs/examples
+```
+
+The example validates repository files, scans source and tests for a deliberately uncommon forbidden token, checks a metric fixture, and runs a portable Python smoke command.
+
+## Design constraints
+
+- Python standard library only at runtime;
+- deterministic, synchronous execution;
+- bounded diagnostic tails rather than hidden failures;
+- no network access and no implicit repository mutation;
+- machine-friendly exit codes plus human-friendly reports.
+
+## License
+
+MIT © 2026 ERIM Team / Jerry Li
