@@ -1,7 +1,9 @@
 import json
 import sys
 from pathlib import Path
+import pytest
 
+from spec_gate_cli import __version__
 from spec_gate_cli.cli import main
 from spec_gate_cli.report import render_html, render_markdown, write_reports
 from spec_gate_cli.runner import run_spec
@@ -72,6 +74,13 @@ def test_cli_returns_two_for_invalid_spec(tmp_path):
     spec_path = tmp_path / "bad.json"
     spec_path.write_text("{}", encoding="utf-8")
     assert main(["validate", "--spec", str(spec_path)]) == 2
+
+
+def test_cli_version_flag(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert __version__ in capsys.readouterr().out
 
 
 def test_repository_dogfood_spec_passes(tmp_path):
