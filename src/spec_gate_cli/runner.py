@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import fnmatch
 import json
+import math
 import re
 import subprocess
 import time
@@ -236,13 +237,15 @@ def _run_json_metric(gate: Gate, root: Path) -> GateResult:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         actual = float(_json_path_value(data, dotted))
-    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+        if not math.isfinite(actual):
+            raise ValueError
+    except (OSError, KeyError, TypeError, ValueError, OverflowError):
         return GateResult(
             id=gate.id,
             type=gate.type,
             passed=False,
             duration_s=0.0,
-            message=f"metric unavailable: {exc}",
+            message="metric unavailable",
             details={"file": gate.config["file"], "json_path": dotted},
         )
     if op == ">=":
@@ -278,9 +281,25 @@ def run_gate(gate: Gate, root: str | Path) -> GateResult:
     return result
 
 
+def public_text(text: str, *, free_form: bool = False) -> str:
+    """Withhold lines containing host paths, including paths with spaces."""
+    # A command can print a path immediately after a flag or arbitrary prefix.
+    pattern = r"[/\\]" if free_form else r"(?<![\w.])(?:[A-Za-z]:)?[/\\]"
+    return "\n".join(
+        "[path omitted]" if re.search(pattern, line) else line
+        for line in text.splitlines()
+    )
+
+
 def run_spec(spec: Spec, spec_path: str | Path, root: str | Path | None = None) -> RunSummary:
     path = Path(spec_path).resolve()
     root_path = Path(root).resolve() if root else path.parent
     started = time.monotonic()
     results = [run_gate(gate, root_path) for gate in spec.gates]
+    for result in results:
+        result.message = public_text(result.message)
+        result.diagnostic = public_text(result.diagnostic, free_form=True)
+        for match in result.details.get("matches", []):
+            for key in ("pattern", "snippet"):
+                match[key] = public_text(match[key], free_form=True)
     return RunSummary(spec_path=path, root=root_path, results=results, duration_s=time.monotonic() - started)

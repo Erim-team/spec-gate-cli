@@ -46,9 +46,10 @@ def test_markdown_and_html_reports(tmp_path):
     assert html_path.stat().st_size > 1_000
 
 
-def test_cli_init_validate_and_run(tmp_path, capsys):
+def test_cli_init_validate_and_run(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     spec_path = tmp_path / "spec-gate.json"
-    assert main(["init", "--output", str(spec_path)]) == 0
+    assert main(["init", "--output", spec_path.name]) == 0
     assert spec_path.exists()
     assert main(["validate", "--spec", str(spec_path)]) == 0
     assert "valid spec" in capsys.readouterr().out

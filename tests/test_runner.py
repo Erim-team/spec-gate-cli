@@ -46,12 +46,12 @@ def test_files_exist_pass_and_fail(tmp_path):
 def test_forbid_patterns_detects_match_and_honors_ignore_globs(tmp_path):
     source = tmp_path / "src"
     source.mkdir()
-    (source / "bad.py").write_text("token = 'SECRETTOKEN'\n", encoding="utf-8")
-    (source / "ignored.txt").write_text("SECRETTOKEN\n", encoding="utf-8")
+    (source / "bad.py").write_text("marker = 'SAMPLE_MARKER'\n", encoding="utf-8")
+    (source / "ignored.txt").write_text("SAMPLE_MARKER\n", encoding="utf-8")
     scan = gate(
         "scan",
         "forbid_patterns",
-        patterns=["SECRETTOKEN"],
+        patterns=["SAMPLE_MARKER"],
         scan_paths=["src"],
         ignore_globs=["ignored.txt"],
     )
@@ -65,7 +65,7 @@ def test_forbid_patterns_passes_clean_tree(tmp_path):
     source = tmp_path / "src"
     source.mkdir()
     (source / "clean.py").write_text("value = 1\n", encoding="utf-8")
-    result = run_gate(gate("scan", "forbid_patterns", patterns=["SECRETTOKEN"], scan_paths=["src"]), tmp_path)
+    result = run_gate(gate("scan", "forbid_patterns", patterns=["SAMPLE_MARKER"], scan_paths=["src"]), tmp_path)
     assert result.passed is True
     assert result.details["scanned_files"] == 1
 

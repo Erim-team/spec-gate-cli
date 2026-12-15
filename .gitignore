@@ -8,3 +8,4 @@ dist/
 .DS_Store
 spec-gate-report.md
 spec-gate-report.html
+spec-gate-report.json

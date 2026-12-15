@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>spec-gate diff</title>
+<style>
+body {background:#081522;color:#eff6ff;font:18px system-ui;margin:0;padding:5vw}
+main {max-width:1100px;margin:auto;overflow:auto}
+header {font: bold 19px monospace;color:#58d4ed}
+h1 {font-size:38px;letter-spacing:-1px;margin:16px 0 36px}
+table {width:100%;border-collapse:collapse;background:#102435}
+th,td {text-align:left;padding:20px 16px;border-bottom:1px solid #264257}
+th,footer {color:#a3bbc9;font-size:15px;letter-spacing:1px}
+th {text-transform:uppercase}
+td {font:17px monospace;white-space:pre}
+.Regression {background:#391f2b}
+.Regression td:nth-child(n+3) {color:#ff9e99}
+.Fixed td:nth-child(n+3) {color:#67ead0}
+footer {margin-top:28px}
+</style>
+<main><header>$ spec-gate diff</header><h1>1 regression · 0 fixes · 4 gates</h1>
+<table><thead><tr><th>Gate</th><th>Baseline</th><th>Candidate</th><th>Delta</th><th>Change</th></tr></thead><tbody><tr class="Stable"><td>python-smoke</td><td>PASS</td><td>PASS</td><td>—</td><td>Stable</td></tr><tr class="Stable"><td>repository-deliverables</td><td>PASS</td><td>PASS</td><td>—</td><td>Stable</td></tr><tr class="Stable"><td>debug-leak-scan</td><td>PASS</td><td>PASS</td><td>—</td><td>Stable</td></tr><tr class="Regression"><td>benchmark-accuracy</td><td>PASS  0.975</td><td>FAIL  0.925</td><td>-0.05</td><td>Regression</td></tr></tbody></table>
+<footer>Delta = candidate − baseline &nbsp; / &nbsp; Matched by gate ID</footer></main></html>

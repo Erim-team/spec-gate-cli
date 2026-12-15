@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spec-gate-cli"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic verification gates for terminal coding-agent workflows"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,8 +30,8 @@ dev = ["pytest>=7.4,<9"]
 spec-gate = "spec_gate_cli.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/erim-team/spec-gate-cli"
-Issues = "https://github.com/erim-team/spec-gate-cli/issues"
+Homepage = "https://github.com/Erim-team/spec-gate-cli"
+Issues = "https://github.com/Erim-team/spec-gate-cli/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

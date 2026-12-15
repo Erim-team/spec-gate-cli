@@ -2,7 +2,7 @@
 
 A zero-runtime-dependency verification gate for terminal coding-agent workflows. Define the evidence a change must produce, run deterministic gates, and return a strict exit code that automation can trust.
 
-Built by [ERIM Team](https://github.com/erim-team). It is intentionally small enough to inspect in one sitting and fast enough to run after every agent edit.
+Built by [ERIM Team](https://github.com/Erim-team). It is intentionally small enough to inspect in one sitting and fast enough to run after every agent edit.
 
 ## Why terminal agents need a gate
 
@@ -51,7 +51,7 @@ The exit code is strict:
 
 ### `command`
 
-Runs a shell command synchronously with a timeout. The report records stdout/stderr tails and the exact process exit code.
+Runs a shell command synchronously with a timeout. The report records stdout/stderr tails and the exact process exit code. Free-form lines containing slashes or backslashes are withheld to avoid publishing host paths.
 
 ```json
 {
@@ -106,12 +106,36 @@ Reads a numeric value from a JSON file using a dotted path and compares it with 
 
 ## Reports
 
-Each run writes both formats:
+In v0.2.0, choose a starter with `spec-gate init --template python|node|generic`.
+Python is the default. Node runs `npm test`. Generic skips the test command.
+Use a relative `--output` inside the project and `--force` to replace an existing file.
+Review shell commands before running a spec. Use relative paths for gate inputs and working directories.
 
+Each run writes three files:
+
+- `spec-gate-report.json` for comparisons, with one `id`, boolean `passed`, and optional numeric `actual` per entry in `results`;
 - `spec-gate-report.md` for pull requests and issue comments;
 - `spec-gate-report.html` as a self-contained dark report with structured details and bounded diagnostics.
 
 A dogfooded example report is kept at [`docs/examples/sample-report.md`](docs/examples/sample-report.md).
+
+### Compare two runs
+
+```bash
+spec-gate run --output-dir before
+# Make a change and refresh any benchmark fixtures.
+spec-gate run --output-dir after --junit after/gates.xml
+# Run this step even if the candidate failed.
+spec-gate diff before/spec-gate-report.json after/spec-gate-report.json \
+  --markdown-out change.md --html-out change.html
+```
+
+JUnit XML includes one test case per gate. Keep the run exit code for CI.
+The diff matches by gate ID and returns 1 on PASS → FAIL, 2 on input errors,
+and 0 otherwise. Added, removed and already failing gates appear separately.
+Deltas are candidate minus baseline. Keep IDs and metric units consistent.
+
+[Sample comparison](docs/examples/sample-diff.md) · [Standalone HTML](docs/examples/sample-diff.html)
 
 ## Dogfood the repository
 

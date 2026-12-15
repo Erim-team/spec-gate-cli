@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
@@ -21,7 +23,7 @@ def _display_spec_path(summary: RunSummary) -> str:
 
 
 def _display_root(summary: RunSummary) -> str:
-    return summary.root.name or "."
+    return "."
 
 
 def render_markdown(summary: RunSummary) -> str:
@@ -141,4 +143,23 @@ def write_reports(summary: RunSummary, output_dir: str | Path) -> tuple[Path, Pa
     html_path = directory / "spec-gate-report.html"
     markdown_path.write_text(render_markdown(summary), encoding="utf-8")
     html_path.write_text(render_html(summary), encoding="utf-8")
+    rows = [{"id": r.id, "passed": r.passed, "actual": r.details.get("actual")} for r in summary.results]
+    (directory / "spec-gate-report.json").write_text(
+        json.dumps({"results": rows}, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
     return markdown_path, html_path
+
+
+def write_junit(summary: RunSummary, path: Path) -> None:
+    counts = dict(tests=str(len(summary.results)), failures=str(summary.failed_count),
+                  errors="0", time=f"{summary.duration_s:.6f}")
+    root = ET.Element("testsuites", **counts)
+    suite = ET.SubElement(root, "testsuite", name="spec-gate", **counts)
+    for result in summary.results:
+        case = ET.SubElement(suite, "testcase", name=result.id, classname=result.type,
+                             time=f"{result.duration_s:.6f}")
+        if not result.passed:
+            message = "".join(c for c in result.message if c.isprintable())
+            ET.SubElement(case, "failure", message=message).text = message
+    path.parent.mkdir(parents=True, exist_ok=True)
+    ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)

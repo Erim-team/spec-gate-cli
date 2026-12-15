@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.0
+
+- Added Python, Node and generic starters, JSON run reports, and optional JUnit XML.
+- Added gate-by-gate diffs with metric deltas, Markdown and HTML output, and exit code 1 on regressions.
+- Restricted starter destinations and configured gate paths to relative paths.
+
 ## v0.1.0 — 2026-12-06
 
 ### Added
