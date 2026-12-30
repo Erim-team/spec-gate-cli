@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "gates": [
+    {
+      "id": "python-smoke",
+      "type": "command",
+      "command": "python3 -c \"import json; print(json.dumps({'smoke': True}))\"",
+      "timeout_seconds": 20,
+      "expected_exit_code": 0
+    },
+    {
+      "id": "repository-deliverables",
+      "type": "files_exist",
+      "paths": [
+        "README.md",
+        "pyproject.toml",
+        "LICENSE",
+        "examples/spec-gate.json"
+      ]
+    },
+    {
+      "id": "debug-leak-scan",
+      "type": "forbid_patterns",
+      "patterns": [
+        "ZQX_INTERNAL_DEBUG_LEAK_9F3C"
+      ],
+      "scan_paths": [
+        "src",
+        "tests"
+      ],
+      "ignore_globs": [
+        "*.lock"
+      ]
+    },
+    {
+      "id": "benchmark-accuracy",
+      "type": "json_metric",
+      "file": "examples/metrics.json",
+      "json_path": "benchmark.accuracy",
+      "op": ">=",
+      "value": 0.95
+    }
+  ]
+}

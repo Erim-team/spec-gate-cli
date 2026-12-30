@@ -1,0 +1,6 @@
+{
+  "benchmark": {
+    "accuracy": 0.975,
+    "cases": 40
+  }
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spec-gate report</title>
+<style>
+:root { color-scheme: dark; --bg:#07111c; --panel:#0d1926; --panel2:#101f2f; --text:#e7eef7; --muted:#8fa1b6; --line:#294057; --pass:#42d392; --fail:#ff647c; --accent:#55c1ff; }
+* { box-sizing:border-box; }
+body { margin:0; padding:36px; background:radial-gradient(circle at top left,#10253a,var(--bg) 45%); color:var(--text); font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif; }
+main { max-width:1080px; margin:0 auto; }
+.hero { border:1px solid var(--line); border-radius:22px; padding:28px; background:linear-gradient(145deg,rgba(16,31,47,.96),rgba(9,19,31,.96)); box-shadow:0 20px 70px rgba(0,0,0,.28); }
+h1 { margin:0 0 8px; font-size:32px; letter-spacing:-.03em; }
+h2 { font-size:18px; margin:0 0 10px; }
+.meta { color:var(--muted); display:flex; flex-wrap:wrap; gap:14px 24px; }
+.badge { display:inline-block; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:800; letter-spacing:.06em; }
+.badge.pass { color:#062016; background:var(--pass); }
+.badge.fail { color:#330711; background:var(--fail); }
+table { width:100%; border-collapse:collapse; margin:24px 0; overflow:hidden; border-radius:14px; background:var(--panel); }
+th,td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+.card { margin:16px 0; padding:18px; border-radius:16px; border:1px solid var(--line); background:var(--panel2); }
+.card.pass { border-left:4px solid var(--pass); }
+.card.fail { border-left:4px solid var(--fail); }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; border-radius:12px; background:#07101a; color:#c8d6e6; border:1px solid #1d3044; }
+code { color:var(--accent); }
+summary { cursor:pointer; color:var(--accent); margin:10px 0; }
+</style>
+</head>
+<body><main>
+<section class="hero">
+<h1>spec-gate report <span class="badge pass">PASS</span></h1>
+<div class="meta"><span>2026-12-05 01:37:36 UTC</span><span>4 passed / 0 failed</span><span>0.027s</span><span>root <code>spec-gate-cli</code></span></div>
+</section>
+<table><thead><tr><th>Gate</th><th>Type</th><th>Result</th><th>Duration</th><th>Message</th></tr></thead><tbody><tr><td><code>python-smoke</code></td><td><code>command</code></td><td><span class='badge pass'>PASS</span></td><td>0.026s</td><td>exit code 0 (expected 0)</td></tr><tr><td><code>repository-deliverables</code></td><td><code>files_exist</code></td><td><span class='badge pass'>PASS</span></td><td>0.000s</td><td>all required files exist and are non-empty</td></tr><tr><td><code>debug-leak-scan</code></td><td><code>forbid_patterns</code></td><td><span class='badge pass'>PASS</span></td><td>0.002s</td><td>scanned 14 files; no forbidden matches</td></tr><tr><td><code>benchmark-accuracy</code></td><td><code>json_metric</code></td><td><span class='badge pass'>PASS</span></td><td>0.000s</td><td>benchmark.accuracy=0.975; required &gt;= 0.95</td></tr></tbody></table>
+<section class='card pass'><h2>python-smoke <span class='badge pass'>PASS</span></h2><p>exit code 0 (expected 0)</p><p><strong>Exit code:</strong> <code>0</code></p><details><summary>Structured details</summary><pre>{&#x27;expected_exit_code&#x27;: 0, &#x27;workdir&#x27;: &#x27;.&#x27;}</pre></details><details ><summary>Diagnostic output</summary><pre>STDOUT:
+{&quot;smoke&quot;: true}</pre></details></section><section class='card pass'><h2>repository-deliverables <span class='badge pass'>PASS</span></h2><p>all required files exist and are non-empty</p><details><summary>Structured details</summary><pre>{&#x27;paths&#x27;: [&#x27;README.md&#x27;, &#x27;pyproject.toml&#x27;, &#x27;LICENSE&#x27;, &#x27;examples/spec-gate.json&#x27;], &#x27;missing&#x27;: []}</pre></details><details ><summary>Diagnostic output</summary><pre>No additional diagnostic output.</pre></details></section><section class='card pass'><h2>debug-leak-scan <span class='badge pass'>PASS</span></h2><p>scanned 14 files; no forbidden matches</p><details><summary>Structured details</summary><pre>{&#x27;matches&#x27;: [], &#x27;scanned_files&#x27;: 14}</pre></details><details ><summary>Diagnostic output</summary><pre>No additional diagnostic output.</pre></details></section><section class='card pass'><h2>benchmark-accuracy <span class='badge pass'>PASS</span></h2><p>benchmark.accuracy=0.975; required &gt;= 0.95</p><details><summary>Structured details</summary><pre>{&#x27;actual&#x27;: 0.975, &#x27;op&#x27;: &#x27;&gt;=&#x27;, &#x27;threshold&#x27;: 0.95, &#x27;file&#x27;: &#x27;examples/metrics.json&#x27;}</pre></details><details ><summary>Diagnostic output</summary><pre>No additional diagnostic output.</pre></details></section>
+</main></body></html>
